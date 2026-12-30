@@ -1,0 +1,45 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+const isGitHubPages = process.env.GITHUB_ACTIONS === 'true';
+
+export default defineConfig({
+  base: isGitHubPages ? '/talking-tom-khushi/' : '/',
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'icons/icon-192.svg', 'icons/icon-512.svg'],
+      manifest: {
+        name: 'Talking Tom - Bilingual Learning',
+        short_name: 'Talking Tom',
+        description: '3D Bilingual English & Telugu Learning Companion for Toddlers',
+        theme_color: '#6366f1',
+        background_color: '#fef3c7',
+        display: 'standalone',
+        orientation: 'portrait',
+        icons: [
+          {
+            src: 'icons/icon-192.svg',
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          },
+          {
+            src: 'icons/icon-512.svg',
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      }
+    })
+  ],
+  test: {
+    environment: 'jsdom',
+    globals: true
+  }
+});
