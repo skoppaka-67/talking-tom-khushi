@@ -250,6 +250,17 @@ export class LocalBilingualBrain implements BrainProvider {
 
     const prompt = PLAYFUL_PROMPTS[fallbackCursor % PLAYFUL_PROMPTS.length];
     fallbackCursor += 1;
+    const spoken = transcript.trim();
+    if (spoken.length >= 2 && spoken.length <= 40) {
+      return {
+        ...prompt,
+        utterance: {
+          en: `Ooh, "${spoken}"! ${prompt.utterance.en}`,
+          teScript: `భలే చెప్పావు ${nameTe}! ${prompt.utterance.teScript ?? ''}`.trim(),
+          teTranslit: `Bhalē cheppāvu ${name}! ${prompt.utterance.teTranslit ?? ''}`.trim(),
+        },
+      };
+    }
     return prompt;
   }
 }

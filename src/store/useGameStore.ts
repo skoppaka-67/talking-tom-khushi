@@ -53,6 +53,7 @@ export type ParticleType = 'none' | 'hearts' | 'stars' | 'fire' | 'bubbles' | 's
 export type LanguageMix = 'english' | 'telugu';
 export type LearningFocus = 'auto' | 'counting' | 'colors' | 'animals' | 'logic' | 'hygiene';
 export type BathroomStep = 'potty' | 'soap' | 'water' | 'towel' | 'done';
+export type MicStatus = 'idle' | 'listening' | 'paused' | 'denied' | 'unsupported';
 
 export interface SpeechBubble {
   en: string;
@@ -89,6 +90,9 @@ export interface GameState {
   isSpeaking: boolean;
   mouthOpen: number;
   isListening: boolean;
+  alwaysListen: boolean;
+  micStatus: MicStatus;
+  lastHeard: string | null;
   isEchoMode: boolean;
   isEchoRecording: boolean;
   speechBubble: SpeechBubble | null;
@@ -122,6 +126,9 @@ export interface GameState {
   setSpeaking: (speaking: boolean) => void;
   setMouthOpen: (amount: number) => void;
   setListening: (listening: boolean) => void;
+  setAlwaysListen: (enabled: boolean) => void;
+  setMicStatus: (status: MicStatus) => void;
+  setLastHeard: (text: string | null) => void;
   setEchoMode: (enabled: boolean) => void;
   setEchoRecording: (recording: boolean) => void;
   setSpeechBubble: (bubble: SpeechBubble | null) => void;
@@ -154,6 +161,9 @@ export const useGameStore = create<GameState>()(
       isSpeaking: false,
       mouthOpen: 0,
       isListening: false,
+      alwaysListen: true,
+      micStatus: 'idle',
+      lastHeard: null,
       isEchoMode: false,
       isEchoRecording: false,
       speechBubble: null,
@@ -219,6 +229,12 @@ export const useGameStore = create<GameState>()(
           isListening,
           tomMood: isListening ? 'listening' : state.tomMood === 'listening' ? 'happy' : state.tomMood,
         })),
+
+      setAlwaysListen: (alwaysListen) => set({ alwaysListen }),
+
+      setMicStatus: (micStatus) => set({ micStatus }),
+
+      setLastHeard: (lastHeard) => set({ lastHeard }),
 
       setEchoMode: (isEchoMode) => set({ isEchoMode }),
 

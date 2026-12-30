@@ -55,6 +55,15 @@ export function App() {
 
   const handleStart = () => {
     setStarted(true);
+    // Warm up microphone permission inside this direct user tap so always-on listening works seamlessly on iPad/Safari/Chrome
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then((stream) => stream.getTracks().forEach((t) => t.stop()))
+        .catch(() => {
+          useGameStore.getState().setMicStatus('denied');
+        });
+    }
     sfxEngine.playStarChime();
     tomSpeak(
       {
