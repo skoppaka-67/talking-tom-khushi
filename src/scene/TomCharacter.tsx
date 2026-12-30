@@ -167,7 +167,7 @@ export function TomCharacter() {
     // 5. Expressive upper eyelids (blinking & sleepy droop)
     blinkTimer.current += dt;
     const isBlinking = !isNightSleep && blinkTimer.current % 3.8 > 3.66;
-    const upperTarget = isNightSleep ? 0.65 : isBlinking ? 0.96 : 0.01;
+    const upperTarget = isLyingOnBed ? 0.88 : isNightSleep ? 0.68 : isBlinking ? 0.96 : 0.01;
 
     [leftUpperLidRef.current, rightUpperLidRef.current].forEach((lid) => {
       if (!lid) return;
