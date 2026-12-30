@@ -161,10 +161,10 @@ export const useGameStore = create<GameState>()(
       isSpeaking: false,
       mouthOpen: 0,
       isListening: false,
-      alwaysListen: true,
+      alwaysListen: false,
       micStatus: 'idle',
       lastHeard: null,
-      isEchoMode: false,
+      isEchoMode: true,
       isEchoRecording: false,
       speechBubble: null,
       needs: {
