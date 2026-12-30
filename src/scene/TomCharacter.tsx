@@ -39,6 +39,7 @@ export function TomCharacter() {
   const mouthOpen = useGameStore((s) => s.mouthOpen);
   const isListening = useGameStore((s) => s.isListening);
   const bedroomLightsOff = useGameStore((s) => s.bedroomLightsOff);
+  const isBedtimeWindDown = useGameStore((s) => s.isBedtimeWindDown);
   const room = useGameStore((s) => s.room);
 
   // Procedural textures created once and cleaned up on unmount
@@ -75,27 +76,46 @@ export function TomCharacter() {
     earSpringVel.current *= Math.pow(0.1, dt);
     earSpringVal.current += earSpringVel.current * dt * 7;
 
-    const isNightSleep = tomMood === 'sleepy' || (room === 'bedroom' && bedroomLightsOff);
-    const isExcited = tomMood === 'excited' || tomMood === 'proud';
-    const isGiggle = tomMood === 'giggle';
-    const isSpicy = tomMood === 'spicy';
-    const isEating = tomMood === 'eating';
-    const isGentle = tomMood === 'gentle';
+    const isNightSleep = tomMood === 'sleepy' || isBedtimeWindDown || (room === 'bedroom' && bedroomLightsOff);
+    const isLyingOnBed = room === 'bedroom' && isNightSleep;
+    const isExcited = !isLyingOnBed && (tomMood === 'excited' || tomMood === 'proud');
+    const isGiggle = !isLyingOnBed && tomMood === 'giggle';
+    const isSpicy = !isLyingOnBed && tomMood === 'spicy';
+    const isEating = !isLyingOnBed && tomMood === 'eating';
+    const isGentle = !isLyingOnBed && tomMood === 'gentle';
 
-    // 1. Root body breathing, dance hops, squash & stretch
+    // 1. Root body breathing, dance hops, squash & stretch, OR smoothly lying down on the bed!
     if (rootRef.current) {
       const breathSpeed = isNightSleep ? 1.3 : 2.3;
       const breath = Math.sin(t * breathSpeed) * 0.028;
-      const excitedHop = isExcited ? Math.abs(Math.sin(t * 7.2)) * 0.16 : 0;
-      const giggleWiggle = isGiggle ? Math.sin(t * 18) * 0.035 : 0;
-      const spicyShake = isSpicy ? Math.sin(t * 44) * 0.065 : 0;
 
-      rootRef.current.position.y = -0.38 + breath + excitedHop + Math.max(-0.08, bounceVal.current);
-      rootRef.current.position.x = spicyShake + giggleWiggle;
+      if (isLyingOnBed) {
+        // Lie down horizontally on the cozy bedroom bed with head resting on the left pillow
+        rootRef.current.position.x = THREE.MathUtils.lerp(rootRef.current.position.x, 0.22, dt * 4.5);
+        rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, -0.14 + breath * 0.8, dt * 4.5);
+        rootRef.current.position.z = THREE.MathUtils.lerp(rootRef.current.position.z, -0.58, dt * 4.5);
+        rootRef.current.rotation.z = THREE.MathUtils.lerp(rootRef.current.rotation.z, Math.PI / 2, dt * 4.5);
+        rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, -0.12, dt * 4.5);
+        rootRef.current.scale.set(1, 1, 1);
+      } else {
+        const excitedHop = isExcited ? Math.abs(Math.sin(t * 7.2)) * 0.16 : 0;
+        const giggleWiggle = isGiggle ? Math.sin(t * 18) * 0.035 : 0;
+        const spicyShake = isSpicy ? Math.sin(t * 44) * 0.065 : 0;
 
-      const squash = 1 + bounceVal.current * 0.34 + (isExcited ? Math.sin(t * 14.4) * 0.03 : 0);
-      const invSqrt = 1 / Math.sqrt(Math.max(0.72, squash));
-      rootRef.current.scale.set(invSqrt, Math.max(0.82, squash), invSqrt);
+        rootRef.current.position.x = THREE.MathUtils.lerp(rootRef.current.position.x, spicyShake + giggleWiggle, dt * 8);
+        rootRef.current.position.y = THREE.MathUtils.lerp(
+          rootRef.current.position.y,
+          -0.38 + breath + excitedHop + Math.max(-0.08, bounceVal.current),
+          dt * 10
+        );
+        rootRef.current.position.z = THREE.MathUtils.lerp(rootRef.current.position.z, 0, dt * 6);
+        rootRef.current.rotation.z = THREE.MathUtils.lerp(rootRef.current.rotation.z, 0, dt * 6);
+        rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, 0, dt * 6);
+
+        const squash = 1 + bounceVal.current * 0.34 + (isExcited ? Math.sin(t * 14.4) * 0.03 : 0);
+        const invSqrt = 1 / Math.sqrt(Math.max(0.72, squash));
+        rootRef.current.scale.set(invSqrt, Math.max(0.82, squash), invSqrt);
+      }
     }
 
     // 2. Subtle torso lean & breathing chest expansion
